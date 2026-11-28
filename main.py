@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 import joblib
 import pandas as pd
 from pydantic import BaseModel, Field
@@ -17,12 +18,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+
 COLUMNS = ['neighbourhood_group', 'neighbourhood', 'latitude', 'longitude',
         'price', 'minimum_nights', 'number_of_reviews',
        'reviews_per_month', 'calculated_host_listings_count',
        'availability_365']
 
-MODEL_PATH = Path(__file__).resolve().parent / 'model_pipeline.pkl'
+MODEL_PATH = BASE_DIR / 'model_pipeline.pkl'
 model = joblib.load(MODEL_PATH)
 
 class Features(BaseModel):
@@ -37,9 +40,19 @@ class Features(BaseModel):
     neighbourhood_group: str = Field(..., min_length=1, description="Neighbourhood group must not be empty.")
     neighbourhood: str = Field(..., min_length=1, description="Neighbourhood must be a non-empty string.")
 
-@app.get('/')
+@app.get('/', include_in_schema=False)
 def greet():
-    return "hello Guyys"
+    return FileResponse(BASE_DIR / 'index.html')
+
+
+@app.get('/style.css', include_in_schema=False)
+def stylesheet():
+    return FileResponse(BASE_DIR / 'style.css', media_type='text/css')
+
+
+@app.get('/script.js', include_in_schema=False)
+def javascript():
+    return FileResponse(BASE_DIR / 'script.js', media_type='text/javascript')
 
 
 @app.post('/predict')

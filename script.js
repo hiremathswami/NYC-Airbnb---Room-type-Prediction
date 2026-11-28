@@ -85,7 +85,10 @@ document.querySelectorAll("[data-preset]").forEach((btn) =>
 );
 
 /* ---------- API status ---------- */
-const apiBase = () => $("apiBase").value.trim().replace(/\/+$/, "");
+const apiBase = () => {
+  const value = $("apiBase").value.trim().replace(/\/+$/, "");
+  return value || window.location.origin;
+};
 async function checkApi() {
   const dot = $("dot");
   try {
@@ -96,7 +99,11 @@ async function checkApi() {
     dot.className = "dot down"; $("dotText").textContent = "API offline";
   }
 }
-try { const s = localStorage.getItem("apiBase"); if (s) $("apiBase").value = s; } catch (e) {}
+try {
+  const s = localStorage.getItem("apiBase");
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (s && !isLocal) $("apiBase").value = s;
+} catch (e) {}
 $("apiBase").addEventListener("change", () => {
   try { localStorage.setItem("apiBase", apiBase()); } catch (e) {}
   checkApi();
